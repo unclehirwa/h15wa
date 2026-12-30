@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1110"><title>H15WA Manager</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1110;--panel:#111a18;--panel2:#16211e;--line:#24332e;--text:#edf4ef;--muted:#8c9e95;--lime:#c8f169;--green:#8bd7a2;--red:#ff8e83;--amber:#e8c47b;--shadow:0 18px 55px #0005}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -15%,#253b30 0,transparent 38%),var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif;min-height:100vh}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}.mono,.num{font-family:"DM Mono",monospace;font-variant-numeric:tabular-nums}.muted{color:var(--muted)}.small{font-size:12px}.eyebrow{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:800}.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.08em}.mark{width:36px;height:36px;border:1px solid #536c54;border-radius:11px;display:grid;place-items:center;color:var(--lime);font-size:13px;background:#c8f16912}.login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px}.login-card{width:min(440px,100%);background:#111a18eF;border:1px solid var(--line);border-radius:24px;padding:34px;box-shadow:var(--shadow)}.login-card h1{font-size:29px;letter-spacing:-1.2px;margin:30px 0 8px}.login-card p{color:var(--muted);line-height:1.6;font-size:14px}.field{display:grid;gap:7px;margin:14px 0}.field label{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.08em;text-transform:uppercase}.field input,.field select,.field textarea{width:100%;background:#0c1412;border:1px solid var(--line);border-radius:11px;padding:12px 13px;color:var(--text);outline:none}.field input:focus,.field select:focus{border-color:#8eaa60}.btn{border:0;border-radius:11px;padding:12px 16px;background:var(--lime);color:#10170e;font-weight:800}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.secondary{background:#1d2b26;color:var(--text);border:1px solid var(--line)}.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}.btn.danger{background:#472421;color:#ffd5cf;border:1px solid #6c3832}.full{width:100%}.notice{padding:12px 14px;border-radius:10px;background:#192821;border:1px solid #2c4937;color:#c7e5ce;font-size:12px;line-height:1.5;margin-top:14px}.error{background:#321e1c;border-color:#61312b;color:#ffc2b8}.shell{display:grid;grid-template-columns:238px minmax(0,1fr);min-height:100vh}.sidebar{border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;background:#0c1311d9}.side-label{font-size:9px;letter-spacing:.18em;color:#62736b;font-weight:800;margin:34px 12px 10px}.nav{display:grid;gap:5px}.nav button{display:flex;align-items:center;gap:12px;background:transparent;color:#93a49b;border:0;text-align:left;padding:12px;border-radius:10px;font-weight:700;font-size:13px}.nav button.active,.nav button:hover{background:#1b2923;color:var(--lime)}.nav .ico{width:18px;text-align:center;font-size:16px}.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding:18px 8px 0}.user-chip{display:flex;align-items:center;gap:10px}.avatar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#26392d;color:var(--lime);font-size:11px;font-weight:800}.main{padding:26px clamp(18px,3vw,42px);max-width:1600px;width:100%;margin:0 auto}.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:28px}.topbar h1{font-size:24px;letter-spacing:-.8px;margin:4px 0}.top-actions{display:flex;align-items:center;gap:10px}.currency-select{background:#17231e;color:var(--lime);border:1px solid #34463b;border-radius:10px;padding:10px 13px;font-weight:800}.status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:11px}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px #8bd7a288}.grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}.card{background:linear-gradient(145deg,#14201c,#101815);border:1px solid var(--line);border-radius:17px;padding:19px;box-shadow:0 10px 30px #0002;min-width:0}.stat-label{font-size:11px;color:var(--muted);font-weight:700}.stat-value{font-size:clamp(20px,2vw,27px);font-weight:800;letter-spacing:-1px;margin:11px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stat-foot{font-size:11px;color:var(--muted)}.accent{color:var(--lime)}.wallet-grid{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:18px}.wallet-card{position:relative;overflow:hidden}.wallet-card:after{content:"";position:absolute;width:110px;height:110px;border:1px solid #ffffff0b;border-radius:50%;right:-35px;top:-40px}.wallet-head{display:flex;justify-content:space-between;align-items:center}.wallet-name{font-weight:800;font-size:14px}.wallet-pct{font-size:10px;color:var(--muted);border:1px solid var(--line);padding:5px 8px;border-radius:20px}.wallet-amount{font-size:23px;font-weight:800;margin:18px 0 5px;letter-spacing:-.7px}.bar{height:5px;border-radius:8px;background:#25332d;margin-top:17px;overflow:hidden}.bar span{display:block;height:100%;background:var(--lime);border-radius:8px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:26px 0 13px}.section-head h2{font-size:15px;margin:0}.section-head p{margin:4px 0 0;color:var(--muted);font-size:11px}.two{grid-template-columns:1.1fr .9fr}.rule-row{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #25332d;font-size:12px}.rule-row:last-child{border:0}.rule-row strong{font-family:"DM Mono",monospace;font-weight:500}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}th{text-align:left;color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.13em;padding:11px;border-bottom:1px solid var(--line)}td{padding:13px 11px;border-bottom:1px solid #1e2a25}tr:last-child td{border:0}.positive{color:var(--green)}.negative{color:var(--red)}.pill{font-size:10px;border-radius:20px;padding:5px 8px;background:#1c2c24;color:var(--green)}.pill.pending{background:#332b1c;color:var(--amber)}.empty{padding:28px;text-align:center;color:var(--muted);font-size:12px}.panel{max-width:850px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:14px}.currency-block{padding:14px;border:1px solid var(--line);border-radius:13px;margin:12px 0;background:#0d1512}.currency-block h3{margin:0 0 10px;font-size:13px}.currency-block .form-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:18px}.tabs button{border:0;background:none;color:var(--muted);padding:10px 13px;font-size:12px;font-weight:800;border-bottom:2px solid transparent}.tabs button.active{color:var(--lime);border-color:var(--lime)}.toast{position:fixed;bottom:22px;right:22px;max-width:360px;padding:13px 17px;background:#203329;border:1px solid #45664e;border-radius:12px;box-shadow:var(--shadow);font-size:12px;z-index:9}.toast.bad{background:#351f1d;border-color:#704039}.mobile-head{display:none}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
+@media(max-width:720px){.shell{display:block}.sidebar{display:none}.mobile-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}.main{padding:18px}.topbar{align-items:flex-start;flex-wrap:wrap}.top-actions{width:100%;justify-content:space-between}.stats{gap:9px}.card{padding:14px}.stat-value{font-size:19px}.wallet-grid{grid-template-columns:1fr}.wallet-amount{font-size:21px}.form-grid,.currency-block .form-grid{grid-template-columns:1fr}.login-card{padding:25px}.section-head{margin-top:20px}}
+</style></head>
+<body>
+<div id="login" class="login-wrap"><div class="login-card">
+<div class="brand"><div class="mark">15</div><div>H15WA <span class="accent">MANAGER</span></div></div>
+<div class="eyebrow" style="margin-top:34px">Private capital workspace</div><h1>Control the downside.</h1><p>One owner. Three independent currencies. Every balance change recorded in the ledger.</p>
+<div class="field"><label for="email">Owner email</label><input id="email" type="email" value="abayohirwai@gmail.com" autocomplete="email"></div>
+<button id="sendLink" class="btn full">Send secure sign-in link</button><div id="loginMsg" class="notice hidden"></div>
+<p class="small" style="margin-top:18px">Access is restricted to the authorised owner account. No public registration.</p>
+</div></div>
+<div id="app" class="shell hidden">
+<aside class="sidebar"><div class="brand"><div class="mark">15</div><div>H15WA <span class="accent">MANAGER</span></div></div>
+<div class="side-label">WORKSPACE</div><nav class="nav">
+<button class="active" data-page="overview"><span class="ico">◫</span>Overview</button>
+<button data-page="stakes"><span class="ico">↗</span>Stakes</button>
+<button data-page="ledger"><span class="ico">≡</span>Ledger</button>
+<button data-page="setup"><span class="ico">◎</span>Verified balances</button>
+<button data-page="rules"><span class="ico">⌘</span>Capital rules</button>
+</nav><div class="side-bottom"><div class="user-chip"><div class="avatar">15</div><div><div style="font-size:11px;font-weight:800">OWNER</div><div class="small muted" id="sideEmail"></div></div></div><button id="signOut" class="btn ghost full" style="margin-top:15px">Sign out</button></div></aside>
+<div class="mobile-head"><div class="brand"><div class="mark">15</div><div>H15WA <span class="accent">MANAGER</span></div></div><button id="mobileOut" class="btn ghost">Sign out</button></div>
+<main class="main"><header class="topbar"><div><div class="eyebrow">Private financial control system</div><h1 id="pageTitle">Overview</h1><div class="status"><span class="dot"></span>Connected to live database <span id="lastSync"></span></div></div>
+<div class="top-actions"><span class="small muted">ACCOUNT CURRENCY</span><select id="currency" class="currency-select"><option>RWF</option><option>KWD</option><option>USD</option></select></div></header>
+<section id="page-overview">
+<div class="grid stats">
+<div class="card"><div class="stat-label">Overall balance</div><div class="stat-value num accent" id="overall">—</div><div class="stat-foot">All wallets including committed stake</div></div>
+<div class="card"><div class="stat-label">Available active</div><div class="stat-value num" id="active">—</div><div class="stat-foot">Capital available for new stakes</div></div>
+<div class="card"><div class="stat-label">Committed</div><div class="stat-value num" id="committed">—</div><div class="stat-foot">Pending stake commitments</div></div>
+<div class="card"><div class="stat-label">Pending stakes</div><div class="stat-value num" id="pendingCount">0</div><div class="stat-foot">Awaiting actual return entry</div></div>
+</div>
+<div class="section-head"><div><h2>Capital structure</h2><p>Current balances in the selected currency</p></div><span class="eyebrow" id="currencyLabel">RWF</span></div>
+<div class="grid wallet-grid">
+<div class="card wallet-card"><div class="wallet-head"><span class="wallet-name">Active</span><span class="wallet-pct">20% INITIAL</span></div><div class="wallet-amount num" id="walletActive">—</div><div class="small muted">Trading wallet · stake source</div><div class="bar"><span id="barActive"></span></div></div>
+<div class="card wallet-card"><div class="wallet-head"><span class="wallet-name">Reserve</span><span class="wallet-pct">20% INITIAL</span></div><div class="wallet-amount num" id="walletReserve">—</div><div class="small muted">Recovery capital · not for staking</div><div class="bar"><span id="barReserve"></span></div></div>
+<div class="card wallet-card"><div class="wallet-head"><span class="wallet-name">Locked</span><span class="wallet-pct">60% INITIAL</span></div><div class="wallet-amount num" id="walletLocked">—</div><div class="small muted">Protected capital · no trading use</div><div class="bar"><span id="barLocked"></span></div></div>
+</div>
+<div class="grid two"><div><div class="section-head"><div><h2>Recent activity</h2><p>Latest recorded stake activity</p></div><button class="btn secondary" data-go="ledger">View ledger</button></div><div class="card table-wrap"><table><thead><tr><th>Time</th><th>Stake</th><th>Return</th><th>Status</th></tr></thead><tbody id="recentStakes"></tbody></table><div id="recentEmpty" class="empty hidden">No stakes recorded for this currency.</div></div></div>
+<div><div class="section-head"><div><h2>Risk controls</h2><p>Active guardrails</p></div></div><div class="card"><div class="rule-row"><span>Drawdown limit</span><strong>−30%</strong></div><div class="rule-row"><span>Active stop level</span><strong>70% of reference</strong></div><div class="rule-row"><span>Reserve ceiling</span><strong>3× drawdown</strong></div><div class="rule-row"><span>Reserve refill cap</span><strong>25% of reserve</strong></div><div class="rule-row"><span>Stake sizing</span><strong>5% of overall</strong></div><div class="rule-row"><span>Profit split</span><strong>20 / 30 / 50</strong></div></div></div></div>
+</section>
+<section id="page-stakes" class="hidden"><div class="tabs"><button class="active" data-staketab="new">New stake</button><button data-staketab="pending">Pending</button><button data-staketab="history">Settled history</button></div>
+<div id="stake-new" class="card panel"><div class="eyebrow">Risk-controlled execution</div><h2 style="margin:7px 0">Create a stake</h2><p class="small muted">Stake is calculated from 5% of Overall Balance or the currency minimum, whichever is higher. Only Active funds can be committed.</p>
+<div class="grid stats" style="grid-template-columns:repeat(2,1fr);margin:18px 0"><div><div class="stat-label">Calculated stake</div><div class="stat-value num accent" id="calculatedStake">—</div></div><div><div class="stat-label">Available active</div><div class="stat-value num" id="stakeAvailable">—</div></div></div>
+<div class="field"><label>Note (optional)</label><input id="stakeNote" maxlength="160" placeholder="Reference or short note"></div><button id="createStake" class="btn">Commit calculated stake</button><div class="small muted" id="stakeHint" style="margin-top:12px"></div></div>
+<div id="stake-pending" class="card hidden"><div class="section-head" style="margin-top:0"><div><h2>Pending commitments</h2><p>Enter the actual return received to settle.</p></div></div><div class="table-wrap"><table><thead><tr><th>Created</th><th>Stake</th><th>Note</th><th>Settlement</th></tr></thead><tbody id="pendingRows"></tbody></table></div><div id="pendingEmpty" class="empty hidden">No pending stakes.</div></div>
+<div id="stake-history" class="card hidden"><div class="section-head" style="margin-top:0"><div><h2>Settled stakes</h2><p>Net result = actual return − stake.</p></div></div><div class="table-wrap"><table><thead><tr><th>Settled</th><th>Stake</th><th>Actual return</th><th>Net result</th></tr></thead><tbody id="historyRows"></tbody></table></div><div id="historyEmpty" class="empty hidden">No settled stakes.</div></div>
+</section>
+<section id="page-ledger" class="hidden"><div class="section-head" style="margin-top:0"><div><h2>Wallet ledger</h2><p>Immutable event history · selected currency only</p></div><button id="refresh" class="btn secondary">Refresh</button></div><div class="card table-wrap"><table><thead><tr><th>Timestamp</th><th>Wallet</th><th>Event</th><th>Amount</th><th>Note</th><th>Event ID</th></tr></thead><tbody id="ledgerRows"></tbody></table><div id="ledgerEmpty" class="empty hidden">No ledger entries for this currency.</div></div></section>
+<section id="page-setup" class="hidden"><div class="card panel"><div class="eyebrow">One-time account setup per currency</div><h2 style="margin:7px 0">Enter verified opening balances</h2><p class="small muted">Enter the real balances you have confirmed. These are opening ledger entries, not estimates. Each currency is independent. You can initialise each currency once; later corrections must be recorded as reversals and replacements.</p><div id="setupForms"></div><div class="notice">Initial capital target: Active 20% · Reserve 20% · Locked 60%. If your actual wallet balances differ, enter the verified amounts as they are; do not force them to match the target allocation.</div></div></section>
+<section id="page-rules" class="hidden"><div class="grid two"><div class="card"><div class="eyebrow">Initial capital allocation</div><h2>Starting structure</h2><div class="rule-row"><span>Active</span><strong>20%</strong></div><div class="rule-row"><span>Reserve</span><strong>20%</strong></div><div class="rule-row"><span>Locked</span><strong>60%</strong></div><div class="eyebrow" style="margin-top:25px">Realised profit distribution</div><div class="rule-row"><span>Active</span><strong>20%</strong></div><div class="rule-row"><span>Reserve</span><strong>30%</strong></div><div class="rule-row"><span>Locked</span><strong>50%</strong></div></div>
+<div class="card"><div class="eyebrow">Risk & recovery</div><h2>Protection rules</h2><div class="rule-row"><span>Maximum drawdown</span><strong>30%</strong></div><div class="rule-row"><span>Stop balance</span><strong>70%</strong></div><div class="rule-row"><span>Reserve ceiling</span><strong>3× drawdown</strong></div><div class="rule-row"><span>Refill</span><strong>min(drawdown, 25% reserve)</strong></div><div class="rule-row"><span>Stake sizing</span><strong>max(5% overall, minimum)</strong></div><div class="notice">Reserve is recovery capital, not a second trading wallet. Locked capital is protected and cannot fund stakes or recovery. When Reserve is already above its ceiling, stop adding to Reserve; redirect future Reserve allocations to Locked. No automatic wallet transfers are performed by this interface.</div></div></div></section>
+</main></div><div id="toast" class="toast hidden"></div>
+<script>
+const SUPABASE_URL="https://mhphdultelthttamqblq.supabase.co";
+const SUPABASE_KEY="sb_publishable_eZw5QhlgtxIMDE2TRjdfSw_B9N0_1Jg";
+const OWNER="abayohirwai@gmail.com";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+let user=null,currency="RWF",balances={},stakes=[],entries=[],minimums={},activePage="overview";
+const decimals={RWF:0,KWD:2,USD:2};
+function fmt(v,c=currency){return new Intl.NumberFormat("en-US",{minimumFractionDigits:decimals[c],maximumFractionDigits:decimals[c]}).format(Number(v||0))+" "+c}
+function toast(msg,bad=false){const t=$("toast");t.textContent=msg;t.className="toast"+(bad?" bad":"");setTimeout(()=>t.classList.add("hidden"),3600)}
+function show(id){$(id).classList.remove("hidden")}function hide(id){$(id).classList.add("hidden")}
+function setPage(p){activePage=p;document.querySelectorAll("[id^=page-]").forEach(x=>x.classList.add("hidden"));show("page-"+p);document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===p));$("pageTitle").textContent=({overview:"Overview",stakes:"Stakes",ledger:"Ledger",setup:"Verified balances",rules:"Capital rules"})[p]}
+function sum(wallet){return (balances[wallet]||0)}
+function overall(){return sum("active")+sum("reserve")+sum("locked")+sum("committed")}
+function minimum(){return Number(minimums[currency]||({RWF:120,KWD:.15,USD:.10})[currency])}
+function expectedStake(){return Math.max(overall()*.05,minimum())}
+function setText(id,val){$(id).textContent=val}
+async function loadAll(){
+ const [b,s,e,m]=await Promise.all([
+  sb.from("wallet_balances").select("wallet,balance").eq("currency",currency),
+  sb.from("stakes").select("*").eq("currency",currency).order("created_at",{ascending:false}),
+  sb.from("wallet_entries").select("*").eq("currency",currency).order("created_at",{ascending:false}).limit(150),
+  sb.from("currency_stake_minimums").select("currency,minimum_stake,decimal_places")
+ ]);
+ if(b.error)throw b.error;if(s.error)throw s.error;if(e.error)throw e.error;if(m.error)throw m.error;
+ balances={active:0,reserve:0,locked:0,committed:0};(b.data||[]).forEach(x=>balances[x.wallet]=Number(x.balance));
+ stakes=s.data||[];entries=e.data||[];(m.data||[]).forEach(x=>minimums[x.currency]=Number(x.minimum_stake));
+ render();$("lastSync").textContent="· "+new Date().toLocaleTimeString();
+}
+function render(){
+ const total=overall(),a=sum("active"),r=sum("reserve"),l=sum("locked"),c=sum("committed");
+ setText("overall",fmt(total));setText("active",fmt(a));setText("committed",fmt(c));setText("pendingCount",stakes.filter(x=>x.status==="pending").length);
+ setText("walletActive",fmt(a));setText("walletReserve",fmt(r));setText("walletLocked",fmt(l));setText("currencyLabel",currency);
+ [["barActive",a],["barReserve",r],["barLocked",l]].forEach(([id,v])=>$(id).style.width=(total?Math.max(0,Math.min(100,v/total*100)):0)+"%");
+ const recent=stakes.slice(0,5);$("recentStakes").innerHTML=recent.map(x=>"<tr><td>"+new Date(x.created_at).toLocaleDateString()+"</td><td class='num'>"+fmt(x.stake_amount)+"</td><td class='num'>"+(x.actual_return===null?"—":fmt(x.actual_return))+"</td><td><span class='pill "+(x.status==="pending"?"pending":"")+"'>"+x.status+"</span></td></tr>").join("");$("recentEmpty").classList.toggle("hidden",recent.length>0);
+ setText("calculatedStake",fmt(expectedStake()));setText("stakeAvailable",fmt(a));$("stakeHint").textContent=a>=expectedStake()?"Stake is within available Active.":"Insufficient Active balance. No Reserve or Locked funds will be used.";
+ $("createStake").disabled=a<expectedStake()||expectedStake()<=0;
+ renderPending();renderHistory();renderLedger();renderSetup();
+}
+function renderPending(){const rows=stakes.filter(x=>x.status==="pending");$("pendingRows").innerHTML=rows.map(x=>"<tr><td>"+new Date(x.created_at).toLocaleString()+"</td><td class='num'>"+fmt(x.stake_amount)+"</td><td>"+(esc(x.note||"—"))+"</td><td><button class='btn secondary' data-settle='"+x.id+"'>Enter actual return</button></td></tr>").join("");$("pendingEmpty").classList.toggle("hidden",rows.length>0)}
+function renderHistory(){const rows=stakes.filter(x=>x.status==="settled");$("historyRows").innerHTML=rows.map(x=>"<tr><td>"+new Date(x.settled_at||x.created_at).toLocaleDateString()+"</td><td class='num'>"+fmt(x.stake_amount)+"</td><td class='num'>"+fmt(x.actual_return)+"</td><td class='num "+(Number(x.net_result)>=0?"positive":"negative")+"'>"+fmt(x.net_result)+"</td></tr>").join("");$("historyEmpty").classList.toggle("hidden",rows.length>0)}
+function renderLedger(){ $("ledgerRows").innerHTML=entries.map(x=>"<tr><td>"+new Date(x.created_at).toLocaleString()+"</td><td>"+x.wallet+"</td><td>"+x.entry_type+"</td><td class='num "+(Number(x.amount)>=0?"positive":"negative")+"'>"+(Number(x.amount)>0?"+":"")+fmt(x.amount)+"</td><td>"+esc(x.note||"—")+"</td><td class='mono small'>"+String(x.event_group||"").slice(0,8)+"</td></tr>").join("");$("ledgerEmpty").classList.toggle("hidden",entries.length>0)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function renderSetup(){
+ const {data,error}=await sb.from("wallet_entries").select("currency").eq("entry_type","opening_balance");
+ if(error){console.warn(error);return}
+ const used=new Set((data||[]).map(x=>x.currency));
+ $("setupForms").innerHTML=["RWF","KWD","USD"].map(c=>{
+ const locked=used.has(c);
+ return "<div class='currency-block'><div style='display:flex;justify-content:space-between;align-items:center'><h3>"+c+" opening balances</h3><span class='pill "+(locked?"":"pending")+"'>"+(locked?"Initialised":"Not initialised")+"</span></div>"+
+ "<div class='form-grid'>"+["active","reserve","locked"].map(w=>"<div class='field'><label>"+w+"</label><input type='number' min='0' step='"+(c==="RWF"?"1":c==="KWD"?"0.01":"0.01")+"' id='open_"+c+"_"+w+"' placeholder='0' "+(locked?"disabled":"")+"></div>").join("")+"</div>"+
+ (locked?"<div class='small muted'>Opening entries already exist. Contact admin for audited correction workflow.</div>":"<button class='btn secondary' data-opening='"+c+"'>Save verified "+c+" balances</button>")+"</div>"
+ }).join("");
+}
+async function setupProfileAndRules(){
+ const p=await sb.from("manager_profiles").upsert({user_id:user.id,display_name:"H15WA MANAGER",currency:currency},{onConflict:"user_id"});
+ if(p.error)throw p.error;
+ const q=await sb.from("capital_rules").select("currency").eq("user_id",user.id);
+ if(q.error)throw q.error;const have=new Set((q.data||[]).map(x=>x.currency));
+ const missing=["RWF","KWD","USD"].filter(x=>!have.has(x));
+ if(missing.length){const rows=missing.map(c=>({user_id:user.id,currency:c,version:1,active_allocation:.20,reserve_allocation:.20,locked_allocation:.60,active_profit_share:.20,reserve_profit_share:.30,locked_profit_share:.50,drawdown_rate:.30,reserve_ceiling_multiple:3,reserve_refill_rate:.25,active_reference_balance:0,max_trading_exposure_rate:.40}));const ins=await sb.from("capital_rules").insert(rows);if(ins.error)throw ins.error}
+}
+async function saveOpening(c){
+ const vals=["active","reserve","locked"].map(w=>({wallet:w,amount:Number($("open_"+c+"_"+w).value||0)}));
+ if(vals.some(x=>!Number.isFinite(x.amount)||x.amount<0))throw new Error("Opening balances must be zero or positive.");
+ if(c==="RWF"&&vals.some(x=>!Number.isInteger(x.amount)))throw new Error("RWF uses whole-number amounts.");
+ if(vals.every(x=>x.amount===0))throw new Error("Enter at least one verified balance above zero.");
+ const chk=await sb.from("wallet_entries").select("id").eq("currency",c).limit(1);if(chk.error)throw chk.error;if(chk.data.length)throw new Error(c+" already has ledger entries; duplicate setup blocked.");
+ const rows=vals.filter(x=>x.amount>0).map(x=>({user_id:user.id,currency:c,wallet:x.wallet,amount:x.amount,entry_type:"opening_balance",note:"Verified opening balance"}));
+ const ins=await sb.from("wallet_entries").insert(rows);if(ins.error)throw ins.error;
+ const active=vals.find(x=>x.wallet==="active").amount;
+ const upd=await sb.from("capital_rules").update({active_reference_balance:active}).eq("user_id",user.id).eq("currency",c).eq("version",1);if(upd.error)throw upd.error;
+ toast(c+" verified opening balances saved.");await loadAll();
+}
+async function createStake(){
+ const amount=Number(expectedStake().toFixed(decimals[currency]));if(amount>sum("active"))throw new Error("Insufficient Active balance.");
+ const {error}=await sb.from("stakes").insert({user_id:user.id,currency:currency,stake_amount:amount,note:$("stakeNote").value.trim()||null});
+ if(error)throw error;$("stakeNote").value="";toast("Stake committed. Active moved to Committed.");await loadAll();
+}
+async function settle(id){
+ const row=stakes.find(x=>x.id===id);if(!row)return;
+ const raw=prompt("Enter the ACTUAL total return received (including returned stake). Enter 0 if nothing was returned.");
+ if(raw===null)return;const val=Number(raw);if(!Number.isFinite(val)||val<0){toast("Enter a valid non-negative return.",true);return}
+ if(row.currency==="RWF"&&!Number.isInteger(val)){toast("RWF return must be a whole number.",true);return}
+ const {error}=await sb.from("stakes").update({status:"settled",actual_return:val,settled_at:new Date().toISOString()}).eq("id",id).eq("status","pending");
+ if(error)throw error;toast("Stake settled. Net result: "+fmt(val-Number(row.stake_amount),row.currency));await loadAll();
+}
+async function boot(u){
+ user=u;$("sideEmail").textContent=u.email||OWNER;hide("login");show("app");await setupProfileAndRules();await loadAll();
+}
+$("sendLink").onclick=async()=>{const email=$("email").value.trim().toLowerCase();if(email!==OWNER){$("loginMsg").textContent="This account is not authorised."; $("loginMsg").classList.remove("hidden","error");$("loginMsg").classList.add("error");return}
+ $("sendLink").disabled=true;try{const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin,shouldCreateUser:true}});if(error)throw error;$("loginMsg").textContent="Sign-in link sent. Open the email on this device to continue.";$("loginMsg").classList.remove("hidden","error")}catch(e){$("loginMsg").textContent=e.message;$("loginMsg").classList.remove("hidden");$("loginMsg").classList.add("error")}finally{$("sendLink").disabled=false}};
+async function logout(){await sb.auth.signOut();user=null;show("login");hide("app")}
+$("signOut").onclick=logout;$("mobileOut").onclick=logout;
+$("currency").onchange=async e=>{currency=e.target.value;try{await loadAll()}catch(err){toast(err.message,true)}};
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>setPage(b.dataset.page));
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>setPage(b.dataset.go));
+document.querySelectorAll("[data-staketab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-staketab]").forEach(x=>x.classList.toggle("active",x===b));["new","pending","history"].forEach(x=>$( "stake-"+x).classList.toggle("hidden",x!==b.dataset.staketab))});
+$("createStake").onclick=async()=>{try{await createStake()}catch(e){toast(e.message,true)}};
+$("refresh").onclick=async()=>{try{await loadAll();toast("Ledger refreshed.")}catch(e){toast(e.message,true)}};
+document.addEventListener("click",async e=>{
+ const op=e.target.closest("[data-opening]");if(op){op.disabled=true;try{await saveOpening(op.dataset.opening)}catch(err){toast(err.message,true)}finally{op.disabled=false}}
+ const st=e.target.closest("[data-settle]");if(st){try{await settle(st.dataset.settle)}catch(err){toast(err.message,true)}}
+});
+sb.auth.onAuthStateChange(async(event,session)=>{if(session?.user&&!user){try{await boot(session.user)}catch(e){toast(e.message,true)}}});
+(async()=>{const {data}=await sb.auth.getSession();if(data.session?.user){try{await boot(data.session.user)}catch(e){toast(e.message,true)}}})();
+</script></body></html>
