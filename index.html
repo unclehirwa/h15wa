@@ -103,35 +103,32 @@ function renderHistory(){const rows=stakes.filter(x=>x.status==="settled");$("hi
 function renderLedger(){ $("ledgerRows").innerHTML=entries.map(x=>"<tr><td>"+new Date(x.created_at).toLocaleString()+"</td><td>"+x.wallet+"</td><td>"+x.entry_type+"</td><td class='num "+(Number(x.amount)>=0?"positive":"negative")+"'>"+(Number(x.amount)>0?"+":"")+fmt(x.amount)+"</td><td>"+esc(x.note||"—")+"</td><td class='mono small'>"+String(x.event_group||"").slice(0,8)+"</td></tr>").join("");$("ledgerEmpty").classList.toggle("hidden",entries.length>0)}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function renderSetup(){
- const {data,error}=await sb.from("wallet_entries").select("currency").eq("entry_type","opening_balance");
- if(error){console.warn(error);return}
- const used=new Set((data||[]).map(x=>x.currency));
+ const {data,error}=await sb.from("account_initializations").select("currency,start_date,active_opening,reserve_opening,locked_opening,initialized_at");
+ if(error){$("setupForms").innerHTML="<div class='notice error'>Could not load initialization status: "+esc(error.message)+"</div>";return}
+ const done=new Map((data||[]).map(x=>[x.currency,x]));
  $("setupForms").innerHTML=["RWF","KWD","USD"].map(c=>{
- const locked=used.has(c);
- return "<div class='currency-block'><div style='display:flex;justify-content:space-between;align-items:center'><h3>"+c+" opening balances</h3><span class='pill "+(locked?"":"pending")+"'>"+(locked?"Initialised":"Not initialised")+"</span></div>"+
- "<div class='form-grid'>"+["active","reserve","locked"].map(w=>"<div class='field'><label>"+w+"</label><input type='number' min='0' step='"+(c==="RWF"?"1":c==="KWD"?"0.01":"0.01")+"' id='open_"+c+"_"+w+"' placeholder='0' "+(locked?"disabled":"")+"></div>").join("")+"</div>"+
- (locked?"<div class='small muted'>Opening entries already exist. Contact admin for audited correction workflow.</div>":"<button class='btn secondary' data-opening='"+c+"'>Save verified "+c+" balances</button>")+"</div>"
+ const row=done.get(c),step=c==="RWF"?"1":"0.01";
+ if(row)return "<div class='currency-block'><div style='display:flex;justify-content:space-between;align-items:center'><h3>"+c+"</h3><span class='pill'>Initialized</span></div><div class='rule-row'><span>Start date</span><strong>"+esc(row.start_date)+"</strong></div><div class='rule-row'><span>Active</span><strong>"+fmt(row.active_opening,c)+"</strong></div><div class='rule-row'><span>Reserve</span><strong>"+fmt(row.reserve_opening,c)+"</strong></div><div class='rule-row'><span>Locked</span><strong>"+fmt(row.locked_opening,c)+"</strong></div><div class='rule-row'><span>Total verified capital</span><strong>"+fmt(Number(row.active_opening)+Number(row.reserve_opening)+Number(row.locked_opening),c)+"</strong></div></div>";
+ return "<div class='currency-block'><div style='display:flex;justify-content:space-between;align-items:center'><h3>"+c+" · Initial setup</h3><span class='pill pending'>Not initialized</span></div><div class='field'><label>Account start date</label><input type='date' id='date_"+c+"' max='"+new Date().toISOString().slice(0,10)+"' value='"+new Date().toISOString().slice(0,10)+"'></div><div class='form-grid'>"+["active","reserve","locked"].map(w=>"<div class='field'><label>"+w+" verified balance</label><input type='number' min='0' step='"+step+"' id='open_"+c+"_"+w+"' placeholder='0'></div>").join("")+"</div><div class='notice'>Starting allocation guide: Active 20% · Reserve 20% · Locked 60%. Enter your actual verified wallet balances; these do not have to match the guide.</div><div class='form-actions'><button class='btn secondary' data-opening='"+c+"'>Review & initialize "+c+"</button></div></div>"
  }).join("");
 }
 async function setupProfileAndRules(){
  const p=await sb.from("manager_profiles").upsert({user_id:user.id,display_name:"H15WA MANAGER",currency:currency},{onConflict:"user_id"});
  if(p.error)throw p.error;
- const q=await sb.from("capital_rules").select("currency").eq("user_id",user.id);
- if(q.error)throw q.error;const have=new Set((q.data||[]).map(x=>x.currency));
- const missing=["RWF","KWD","USD"].filter(x=>!have.has(x));
- if(missing.length){const rows=missing.map(c=>({user_id:user.id,currency:c,version:1,active_allocation:.20,reserve_allocation:.20,locked_allocation:.60,active_profit_share:.20,reserve_profit_share:.30,locked_profit_share:.50,drawdown_rate:.30,reserve_ceiling_multiple:3,reserve_refill_rate:.25,active_reference_balance:0,max_trading_exposure_rate:.40}));const ins=await sb.from("capital_rules").insert(rows);if(ins.error)throw ins.error}
 }
 async function saveOpening(c){
- const vals=["active","reserve","locked"].map(w=>({wallet:w,amount:Number($("open_"+c+"_"+w).value||0)}));
- if(vals.some(x=>!Number.isFinite(x.amount)||x.amount<0))throw new Error("Opening balances must be zero or positive.");
- if(c==="RWF"&&vals.some(x=>!Number.isInteger(x.amount)))throw new Error("RWF uses whole-number amounts.");
- if(vals.every(x=>x.amount===0))throw new Error("Enter at least one verified balance above zero.");
- const chk=await sb.from("wallet_entries").select("id").eq("currency",c).limit(1);if(chk.error)throw chk.error;if(chk.data.length)throw new Error(c+" already has ledger entries; duplicate setup blocked.");
- const rows=vals.filter(x=>x.amount>0).map(x=>({user_id:user.id,currency:c,wallet:x.wallet,amount:x.amount,entry_type:"opening_balance",note:"Verified opening balance"}));
- const ins=await sb.from("wallet_entries").insert(rows);if(ins.error)throw ins.error;
- const active=vals.find(x=>x.wallet==="active").amount;
- const upd=await sb.from("capital_rules").update({active_reference_balance:active}).eq("user_id",user.id).eq("currency",c).eq("version",1);if(upd.error)throw upd.error;
- toast(c+" verified opening balances saved.");await loadAll();
+ const vals=["active","reserve","locked"].map(w=>Number($("open_"+c+"_"+w).value||0));
+ const date=$("date_"+c).value;
+ if(!date)throw new Error("Choose the account start date.");
+ if(vals.some(x=>!Number.isFinite(x)||x<0))throw new Error("Balances must be zero or positive.");
+ if(c==="RWF"&&vals.some(x=>!Number.isInteger(x)))throw new Error("RWF uses whole-number amounts.");
+ if(vals.every(x=>x===0))throw new Error("Enter at least one verified balance above zero.");
+ const total=vals.reduce((a,b)=>a+b,0);
+ if(!confirm("Initialize "+c+" with these verified balances?\\n\\nActive: "+fmt(vals[0],c)+"\\nReserve: "+fmt(vals[1],c)+"\\nLocked: "+fmt(vals[2],c)+"\\nTotal: "+fmt(total,c)+"\\nStart date: "+date+"\\n\\nThis is a one-time action and cannot be repeated."))return;
+ const {data,error}=await sb.rpc("initialize_currency_account",{p_currency:c,p_start_date:date,p_active:vals[0],p_reserve:vals[1],p_locked:vals[2]});
+ if(error)throw error;
+ toast(c+" initialized. Verified opening balances recorded.");
+ await loadAll();
 }
 async function createStake(){
  const amount=Number(expectedStake().toFixed(decimals[currency]));if(amount>sum("active"))throw new Error("Insufficient Active balance.");
