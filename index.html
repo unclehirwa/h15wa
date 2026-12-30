@@ -15,7 +15,7 @@
 <div id="login" class="login-wrap"><div class="login-card">
 <div class="brand"><div class="mark">15</div><div>H15WA <span class="accent">MANAGER</span></div></div>
 <div class="eyebrow" style="margin-top:34px">Private capital workspace</div><h1>Control the downside.</h1><p>One owner. Three independent currencies. Every balance change recorded in the ledger.</p>
-<div class="field"><label for="email">Owner email</label><input id="email" type="email" value="abayohirwai@gmail.com" autocomplete="email"></div>
+<div class="field"><label for="email">Owner email</label><input id="email" type="email" placeholder="name@example.com" autocomplete="email"></div>
 <button id="sendLink" class="btn full">Send secure sign-in link</button><div id="loginMsg" class="notice hidden"></div>
 <p class="small" style="margin-top:18px">Access is restricted to the authorised owner account. No public registration.</p>
 </div></div>
@@ -62,7 +62,7 @@
 <script>
 const SUPABASE_URL="https://mhphdultelthttamqblq.supabase.co";
 const SUPABASE_KEY="sb_publishable_eZw5QhlgtxIMDE2TRjdfSw_B9N0_1Jg";
-const OWNER="abayohirwai@gmail.com";
+
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 let user=null,currency="RWF",balances={},stakes=[],entries=[],minimums={},activePage="overview";
@@ -147,10 +147,9 @@ async function settle(id){
  if(error)throw error;toast("Stake settled. Net result: "+fmt(val-Number(row.stake_amount),row.currency));await loadAll();
 }
 async function boot(u){
- user=u;$("sideEmail").textContent=u.email||OWNER;hide("login");show("app");await setupProfileAndRules();await loadAll();
+ user=u;$("sideEmail").textContent=u.email||"Owner account";hide("login");show("app");await setupProfileAndRules();await loadAll();
 }
-$("sendLink").onclick=async()=>{const email=$("email").value.trim().toLowerCase();if(email!==OWNER){$("loginMsg").textContent="This account is not authorised."; $("loginMsg").classList.remove("hidden","error");$("loginMsg").classList.add("error");return}
- $("sendLink").disabled=true;try{const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin,shouldCreateUser:true}});if(error)throw error;$("loginMsg").textContent="Sign-in link sent. Open the email on this device to continue.";$("loginMsg").classList.remove("hidden","error")}catch(e){$("loginMsg").textContent=e.message;$("loginMsg").classList.remove("hidden");$("loginMsg").classList.add("error")}finally{$("sendLink").disabled=false}};
+$("sendLink").onclick=async()=>{const email=$("email").value.trim().toLowerCase();$("sendLink").disabled=true;try{const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin,shouldCreateUser:true}});if(error)throw error;$("loginMsg").textContent="Sign-in link sent. Open the email on this device to continue.";$("loginMsg").classList.remove("hidden","error")}catch(e){$("loginMsg").textContent=e.message;$("loginMsg").classList.remove("hidden");$("loginMsg").classList.add("error")}finally{$("sendLink").disabled=false}};
 async function logout(){await sb.auth.signOut();user=null;show("login");hide("app")}
 $("signOut").onclick=logout;$("mobileOut").onclick=logout;
 $("currency").onchange=async e=>{currency=e.target.value;try{await loadAll()}catch(err){toast(err.message,true)}};
